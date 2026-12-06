@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Memora" />
+  <title>Memora — Link Vault</title>
+  <style>
+    :root {
+      --bg: #0E0E10;
+      --surface: #16161A;
+      --surface-2: #1E1E24;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #F5F5F7;
+      --muted: #9A9AA2;
+      --accent: #E53935;
+      --accent-hover: #D32F2F;
+      --green: #34D399;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .shell { max-width: 1220px; margin: 0 auto; padding: 24px 18px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand-title { display: flex; align-items: center; gap: 11px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+    .sub { font-size: 12.5px; color: var(--muted); }
+    .status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, 0.35); color: #A7F3D0; }
+    .pill.warn { border-color: rgba(251, 191, 36, 0.4); color: #FDE68A; }
+
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 13.5px; margin-bottom: 11px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; background: var(--accent); color: #FFF; border: none; border-radius: 10px;
+      padding: 10px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      text-decoration: none; transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.985); }
+    .btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); margin-top: 8px; }
+    .btn.secondary:hover { background: #272730; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .buckets-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+    .bucket-tab {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .bucket-tab.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .item-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 6px;
+    }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      background: var(--surface-2); color: #E4E4E7; font-weight: 600;
+    }
+    .tag.red { background: rgba(229, 57, 53, 0.18); color: #FCA5A5; }
+    .tag.green { background: rgba(52, 211, 153, 0.16); color: #A7F3D0; }
+    .tag.amber { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+    .item-title { font-size: 16px; font-weight: 700; margin: 6px 0; }
+    .item-summary { font-size: 13px; color: #D4D4D8; line-height: 1.48; margin-bottom: 10px; }
+    .item-hook {
+      font-size: 12.5px; color: #FCA5A5; background: rgba(229, 57, 53, 0.08);
+      border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 4px; margin-bottom: 10px;
+    }
+    .style-box {
+      font-size: 12px; color: #E4E4E7; background: var(--surface-2);
+      border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; margin-bottom: 10px; line-height: 1.45;
+    }
+    .frames-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+    }
+    .frame-thumb {
+      flex: 0 0 auto; width: 110px; background: #09090B; border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden; text-decoration: none; color: var(--muted); font-size: 10px; text-align: center;
+    }
+    .frame-thumb img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .frame-thumb span { display: block; padding: 3px 0; font-family: ui-monospace, monospace; }
+    details.tx-details {
+      background: #111114; border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; margin-bottom: 10px; font-size: 12px;
+    }
+    details.tx-details summary { cursor: pointer; font-weight: 600; color: #A1A1AA; }
+    details.tx-details pre {
+      white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; color: #D4D4D8; margin: 8px 0 0; max-height: 220px; overflow-y: auto;
+    }
+    .item-links {
+      display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .item-links a { color: #60A5FA; text-decoration: none; }
+    .item-links a:hover { text-decoration: underline; }
+    .msg { font-size: 12.5px; margin-top: 10px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand-title">
+        <span class="dot"></span>
+        <div>
+          <h1>Memora — Link Vault</h1>
+          <div class="sub">One-tap saver • Spoken transcript • Scene screenshots • Virality score • GitHub repo finder</div>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="notion-pill" class="pill warn">⏳ Notion: Waiting for Link & Token</span>
+        <span id="gemini-pill" class="pill ok">🤖 Ollama + Whisper + FFmpeg: Active</span>
+        <a id="open-notion-btn" href="#" target="_blank" class="pill ok" style="display:none; text-decoration:none;">Open Notion Database ↗</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>
+            <span>⚡ Instant Clip & Deep Extract</span>
+            <button id="paste-clip-btn" style="background:var(--surface-2);color:#FFF;border:1px solid var(--border);border-radius:7px;padding:4px 9px;font-size:11px;cursor:pointer;">📋 Paste & Run</button>
+          </h2>
+          <label>Social / Reel / YouTube / X / Reddit / GitHub URL</label>
+          <input id="q-url" type="url" placeholder="https://www.instagram.com/reel/..." />
+          <div class="row-2">
+            <div>
+              <label>Brand</label>
+              <select id="q-brand"></select>
+            </div>
+            <div>
+              <label>Bucket</label>
+              <select id="q-bucket"></select>
+            </div>
+          </div>
+          <button class="btn" id="q-save">🔗 Save & Sort Now</button>
+          <div id="q-msg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>📱 1. Install on iPhone (Zero-Prompt Share Sheet)</h2>
+          <div style="font-size:12.5px; color:var(--muted); line-height:1.5; margin-bottom:12px;">
+            Tap <b>Share to... → Save to Memora</b> on Instagram, YouTube, X, or Reddit. It immediately pops up <b>"🔗 Link Saved — Bucketing Now..."</b> and auto-buckets to Notion:
+          </div>
+          <a class="btn" href="/shortcuts/memora">📲 Download Save to Memora shortcut</a>
+          <button class="btn secondary" id="reveal-shortcut-btn">📡 Show the .shortcut in Finder (AirDrop it to your iPhone)</button>
+          <div id="lan-box" style="margin-top:10px; font-size:11.5px; color:var(--muted); font-family:ui-monospace, monospace;"></div>
+        </div>
+
+        <div class="card">
+          <h2>🔗 2. Connect Notion Page & API Token</h2>
+          <div style="font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:10px;">
+            Paste your Notion Page URL + Integration Token. Memora creates all Buckets, Virality Score, Transcript & Visual Style columns automatically:
+          </div>
+          <label>Notion Page or Database Link</label>
+          <input id="n-url" type="text" placeholder="https://www.notion.so/..." />
+          <label>Notion Integration Token (ntn_... or secret_...)</label>
+          <input id="n-token" type="password" placeholder="ntn_..." />
+          <button class="btn secondary" id="n-connect">⚡ Create my Notion database</button>
+          <div id="n-msg" class="msg"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <input id="search-input" type="search" placeholder="🔍 Search transcripts, visual style, GitHub repos, hooks, virality..." style="margin:0; flex:1;" />
+            <select id="filter-brand" style="margin:0; width:210px;"><option value="ALL">All Brands</option></select>
+          </div>
+        </div>
+
+        <div class="buckets-bar" id="buckets-bar"></div>
+        <div id="items-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allItems = [];
+    let activeBucket = "ALL";
+    let bucketsList = [];
+
+    async function loadConfigAndItems() {
+      try {
+        const cRes = await fetch("/api/config");
+        const cfg = await cRes.json();
+        const notionPill = document.getElementById("notion-pill");
+        const openNotionBtn = document.getElementById("open-notion-btn");
+        if (cfg.notion_configured) {
+          notionPill.className = "pill ok";
+          notionPill.textContent = "✅ Notion Connected (" + cfg.notion_database_id.slice(0, 8) + "…)";
+          if (cfg.notion_page_url) {
+            openNotionBtn.href = cfg.notion_page_url;
+            openNotionBtn.style.display = "inline-flex";
+          }
+          document.getElementById("n-url").value = cfg.notion_page_url || cfg.notion_database_id;
+        }
+        if (cfg.buckets) bucketsList = cfg.buckets;
+        const brands = cfg.brands || [];
+        document.getElementById("q-brand").innerHTML = brands.map((b, i) => `<option value="${b}" ${i === 0 ? "selected" : ""}>${b}</option>`).join("");
+        document.getElementById("filter-brand").innerHTML = `<option value="ALL">All Brands</option>` + brands.map((b) => `<option value="${b}">${b}</option>`).join("");
+        document.getElementById("q-bucket").innerHTML = `<option value="" selected>✨ AI Auto-Bucket</option>` + bucketsList.map((b) => `<option value="${b}">${b}</option>`).join("");
+      } catch (_) {}
+
+      try {
+        const iRes = await fetch("/api/items");
+        const iData = await iRes.json();
+        allItems = iData.items || [];
+        renderBucketsBar();
+        renderItems();
+      } catch (_) {}
+    }
+
+    function renderBucketsBar() {
+      const bar = document.getElementById("buckets-bar");
+      const counts = { ALL: allItems.length };
+      for (const b of bucketsList) counts[b] = 0;
+      for (const item of allItems) counts[item.bucket] = (counts[item.bucket] || 0) + 1;
+      const tabs = ["ALL", ...bucketsList];
+      bar.innerHTML = tabs
+        .map(
+          (b) => `
+          <button class="bucket-tab ${activeBucket === b ? "active" : ""}" data-b="${b}">
+            ${b === "ALL" ? "🗂️ All Buckets" : b} (${counts[b] || 0})
+          </button>`
+        )
+        .join("");
+      bar.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeBucket = btn.getAttribute("data-b");
+          renderBucketsBar();
+          renderItems();
+        });
+      });
+    }
+
+    function renderItems() {
+      const q = document.getElementById("search-input").value.toLowerCase().trim();
+      const brandFilter = document.getElementById("filter-brand").value;
+      const container = document.getElementById("items-container");
+
+      const filtered = allItems.filter((item) => {
+        if (activeBucket !== "ALL" && item.bucket !== activeBucket) return false;
+        if (brandFilter !== "ALL" && item.brand !== brandFilter) return false;
+        if (q) {
+          const hay = `${item.title} ${item.summary} ${item.transcript} ${item.visual_style} ${item.hook_idea} ${item.url} ${item.extracted_tool} ${item.bucket} ${item.collection}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; color:var(--muted); padding:36px;">
+            No links in this bucket yet. Copy any link in Chrome or share from your iPhone!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((i) => {
+          const shots = Array.isArray(i.screenshots) ? i.screenshots : [];
+          const gh = i.github_repo_info;
+          return `
+          <div class="item-card">
+            <div class="item-top">
+              <div class="tags">
+                <span class="tag red">${i.bucket || "🛠️ AI Tool"}</span>
+                <span class="tag amber">🔥 Virality: ${i.virality_display || (i.virality_score ? i.virality_score + "/100" : "N/A")}</span>
+                <span class="tag green">${i.collection || ""} • ${i.lane || ""}</span>
+                <span class="tag">${i.platform || "Web"}${i.author ? " • @" + i.author : ""}</span>
+              </div>
+              <span style="font-size:11px; color:var(--muted);">${(i.saved_at || "").slice(0, 16).replace("T", " ")}</span>
+            </div>
+            <div class="item-title">${i.title || i.url}</div>
+            <div class="item-summary">${i.summary || ""}</div>
+            ${i.hook_idea ? `<div class="item-hook"><b>Content idea:</b> ${i.hook_idea}</div>` : ""}
+            ${
+              i.visual_style
+                ? `<div class="style-box">🎬 <b>Visual, Camera & Motion Style:</b><br/>${i.visual_style}</div>`
+                : ""
+            }
+            ${
+              shots.length > 0
+                ? `<div style="font-size:11.5px; color:var(--muted); margin-bottom:5px; font-weight:600;">🖼️ Extracted Video Screenshots (${shots.length} frames):</div>
+                   <div class="frames-strip">
+                     ${shots
+                       .map(
+                         (s) => `
+                         <a class="frame-thumb" href="${s.url}" target="_blank">
+                           <img src="${s.url}" loading="lazy" />
+                           <span>${s.timestamp_sec}s</span>
+                         </a>`
+                       )
+                       .join("")}
+                   </div>`
+                : ""
+            }
+            ${
+              i.transcript
+                ? `<details class="tx-details">
+                     <summary>🎙️ Spoken Transcript (${i.transcript.split(/\s+/).length} words)</summary>
+                     <pre>${i.transcript}</pre>
+                   </details>`
+                : ""
+            }
+            <div class="item-links">
+              <a href="${i.url}" target="_blank">🔗 Source (${i.platform || "Link"}) ↗</a>
+              ${
+                i.extracted_tool
+                  ? `<a href="${i.extracted_tool}" target="_blank">📦 GitHub/Tool: ${
+                      gh?.full_name ? gh.full_name + " (⭐ " + gh.stars + ")" : i.extracted_tool
+                    } ↗</a>`
+                  : ""
+              }
+              ${i.notion_url ? `<a href="${i.notion_url}" target="_blank">🧠 View in Notion ↗</a>` : ""}
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("search-input").addEventListener("input", renderItems);
+    document.getElementById("filter-brand").addEventListener("change", renderItems);
+
+    async function triggerSave() {
+      const url = document.getElementById("q-url").value.trim();
+      const brand = document.getElementById("q-brand").value;
+      const bucket = document.getElementById("q-bucket").value;
+      const btn = document.getElementById("q-save");
+      const msg = document.getElementById("q-msg");
+
+      if (!url) return;
+      btn.disabled = true;
+      btn.textContent = "🔗 Link Saved — Bucketing Now...";
+      msg.style.color = "#FCD34D";
+      msg.textContent = "⏳ Extracting spoken transcript, all video screenshots, virality metrics & GitHub repo...";
+
+      try {
+        const res = await fetch("/api/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, brand, bucket }),
+        });
+        const out = await res.json();
+        btn.disabled = false;
+        btn.textContent = "🔗 Save & Sort Now";
+        if (!out.ok) {
+          msg.style.color = "#F87171";
+          msg.textContent = "⚠️ " + out.error;
+          return;
+        }
+        msg.style.color = "#34D399";
+        msg.innerHTML = `✅ Bucketed into <b>${out.item.bucket}</b> • Virality: <b>${out.item.virality_score}/100</b> • Frames: <b>${out.item.screenshot_count || 0}</b> ${
+          out.notion_url ? `• <a href="${out.notion_url}" target="_blank" style="color:#60A5FA;">Open in Notion ↗</a>` : ""
+        }`;
+        document.getElementById("q-url").value = "";
+        loadConfigAndItems();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "🔗 Save & Sort Now";
+        msg.style.color = "#F87171";
+        msg.textContent = "⚠️ " + e;
+      }
+    }
+
+    document.getElementById("q-save").addEventListener("click", triggerSave);
+    document.getElementById("paste-clip-btn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          document.getElementById("q-url").value = text.trim();
+          triggerSave();
+        }
+      } catch (_) {}
+    });
+
+    document.getElementById("n-connect").addEventListener("click", async () => {
+      const notion_page_url = document.getElementById("n-url").value.trim();
+      const notion_token = document.getElementById("n-token").value.trim();
+      const btn = document.getElementById("n-connect");
+      const msg = document.getElementById("n-msg");
+      btn.disabled = true;
+      btn.textContent = "⏳ Provisioning Notion Database & Signing Shortcut...";
+      msg.textContent = "";
+      try {
+        const res = await fetch("/api/setup-notion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notion_page_url, notion_token }),
+        });
+        const out = await res.json();
+        btn.disabled = false;
+        btn.textContent = "⚡ Create my Notion database";
+        if (!out.ok) {
+          msg.style.color = "#F87171";
+          msg.textContent = "⚠️ " + out.error;
+          return;
+        }
+        msg.style.color = "#34D399";
+        msg.innerHTML = `✅ ${out.message}<br/><a href="${out.notion_url}" target="_blank" style="color:#60A5FA;">Open Notion Vault ↗</a>`;
+        loadConfigAndItems();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "⚡ Create my Notion database";
+        msg.style.color = "#F87171";
+        msg.textContent = "⚠️ " + e;
+      }
+    });
+
+    document.getElementById("reveal-shortcut-btn").addEventListener("click", () => {
+      fetch("/api/reveal-shortcut", { method: "POST" });
+    });
+
+    loadConfigAndItems();
+  </script>
+</body>
+</html>

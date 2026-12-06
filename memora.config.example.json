@@ -1,0 +1,18 @@
+{
+  "owner": "me",
+  "timezone": "UTC",
+  "database_title": "Memora — Link Vault",
+  "brands": ["Personal"],
+  "buckets": [
+    "🛠️ Tools & Apps",
+    "📦 GitHub Repo / Open Source",
+    "🎓 Learn / Tutorial",
+    "📰 News",
+    "✈️ Travel",
+    "🍳 Food & Recipes",
+    "💪 Health & Fitness",
+    "💡 Ideas & Inspiration"
+  ],
+  "collections": ["Watch Later", "Try This", "Reference", "Share With Someone"],
+  "lanes": ["Trend", "Evergreen"]
+}

@@ -1,0 +1,11 @@
+.env
+memora.config.json
+data/
+ios-shortcut/dist/
+cloudflare-worker/wrangler.toml
+cloudflare-worker/.wrangler/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+*.shortcut
