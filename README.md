@@ -10,13 +10,24 @@ Memora fixes that with one button in your iPhone's Share Sheet:
 Any reel / video / link  →  Share  →  "Save to Memora"  →  🔗 banner  →  done
 ```
 
-A few seconds later it's a row in your own Notion database, already filled in:
+A few seconds later it's a row in your own Notion database, already filled in.
+
+## See it work
+
+| 1 · Tap **Share → Save to Memora** | 2 · It's already in Notion |
+|:---:|:---:|
+| <img src="docs/demo/step1-phone.gif" alt="On an Instagram reel: Share, then Save to Memora, and the Link Saved banner drops" width="300"> | <img src="docs/demo/step2-phone.gif" alt="The Notion app opens the Research Bank with the reel just saved, every field filled in" width="300"> |
+
+<sub>Both steps as one video: <a href="docs/demo/phone-demo.mp4">phone-demo.mp4</a></sub>
+
+And on the computer, the whole vault:
 
 <p align="center">
   <a href="docs/demo/notion.mp4"><img src="docs/demo/notion.gif" alt="Memora research bank in Notion: every saved link with its AI summary, bucket, creator, tool or repo, transcript and virality score" width="900"></a>
   <br><sub>My own research bank: every row was saved from the phone with one tap. <a href="docs/demo/notion.mp4">Full-quality video</a></sub>
 </p>
 
+Every save fills in:
 
 | Column | What goes in it |
 |---|---|
