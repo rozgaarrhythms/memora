@@ -12,6 +12,12 @@ Any reel / video / link  →  Share  →  "Save to Memora"  →  🔗 banner  �
 
 A few seconds later it's a row in your own Notion database, already filled in:
 
+<p align="center">
+  <a href="docs/demo/notion.mp4"><img src="docs/demo/notion.gif" alt="Memora research bank in Notion: every saved link with its AI summary, bucket, creator, tool or repo, transcript and virality score" width="900"></a>
+  <br><sub>My own research bank: every row was saved from the phone with one tap. <a href="docs/demo/notion.mp4">Full-quality video</a></sub>
+</p>
+
+
 | Column | What goes in it |
 |---|---|
 | Title | What the video is actually about |
