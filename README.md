@@ -39,6 +39,15 @@ Every save fills in:
 | Virality Score | 0 to 100, from views, likes and comments |
 | Source URL, Creator, Platform, Date Added | So you can always get back to it |
 
+## Versions
+
+| | What the shortcut does |
+|---|---|
+| **v1** | One tap. Every save goes into one list, no categories. Good for trying Memora out. |
+| **v2** (latest) | Asks **"Save to which category?"** (your own list, for example Work / Side project / Personal / Miscellaneous), then an optional one-liner. The category goes in Notion's **Brand** column and your line in **My Note**, so one database holds everything and each category is one filter away. |
+
+Your AI agent asks you for your categories during setup. With only one category the shortcut stays one tap, exactly like v1. See [CHANGELOG.md](CHANGELOG.md).
+
 ## How it works
 
 1. **The iPhone shortcut** sends the link the moment you tap it. No app to install.
@@ -78,13 +87,15 @@ Edit `memora.config.json`:
 
 ```json
 {
+  "brands": ["Work", "Side project", "Personal", "Miscellaneous"],
+  "ask_note": true,
   "buckets": ["✈️ Travel", "🍳 Food & Recipes", "🛠️ Tools & Apps", "🎓 Learn / Tutorial"],
   "collections": ["Watch Later", "Try This", "Reference"],
   "lanes": ["Trend", "Evergreen"]
 }
 ```
 
-Every list becomes a dropdown in Notion, and the AI picks one value from each for every save.
+Every list becomes a dropdown in Notion. You pick the category (`brands`) on your phone; the AI picks one bucket, collection and lane for every save.
 
 Once it's one clean database, you can:
 - send it to **Obsidian**

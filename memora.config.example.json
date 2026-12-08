@@ -3,6 +3,7 @@
   "timezone": "UTC",
   "database_title": "Memora — Link Vault",
   "brands": ["Personal"],
+  "ask_note": false,
   "buckets": [
     "🛠️ Tools & Apps",
     "📦 GitHub Repo / Open Source",

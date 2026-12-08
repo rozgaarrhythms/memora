@@ -19,6 +19,7 @@ DEFAULTS: dict[str, Any] = {
     "timezone": "UTC",
     "database_title": "Memora — Link Vault",
     "brands": ["Personal"],
+    "ask_note": False,
     "buckets": [
         "🛠️ Tools & Apps",
         "📦 GitHub Repo / Open Source",
@@ -39,7 +40,8 @@ def load_config() -> dict[str, Any]:
     for f in (CONFIG_FILE, EXAMPLE_FILE):
         if f.exists():
             try:
-                cfg.update({k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if v})
+                cfg.update({k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items()
+                            if v or isinstance(v, bool)})
             except Exception as e:  # a broken config should not stop the server
                 print(f"[Memora] Could not read {f.name}: {e}")
             break
@@ -50,7 +52,8 @@ CONFIG = load_config()
 OWNER: str = CONFIG["owner"]
 TIMEZONE: str = CONFIG["timezone"]
 DATABASE_TITLE: str = CONFIG["database_title"]
-BRANDS: list[str] = list(CONFIG["brands"])
+BRANDS: list[str] = list(CONFIG["brands"])  # your categories; more than one = the shortcut asks (v2)
+ASK_NOTE: bool = bool(CONFIG["ask_note"])  # v2: the shortcut asks for an optional one-liner
 BUCKETS: list[str] = list(CONFIG["buckets"])
 COLLECTIONS: list[str] = list(CONFIG["collections"])
 LANES: list[str] = list(CONFIG["lanes"])

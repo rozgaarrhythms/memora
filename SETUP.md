@@ -26,11 +26,20 @@ This script:
 
 **Recommended:** install Ollama first. Without it, Memora needs a Gemini API key (step 4) to sort your links.
 
-## 3. Choose your buckets
+## 3. Choose your categories and buckets
 
 Open `memora.config.json` and change the lists to whatever you save:
-- travel, recipes, AI tools, workouts, design inspiration...
+- `"brands"`: **your categories**, the big "who is this for" split. One per page, project, business or
+  account you save for, for example `["Work", "Side project", "Personal", "Miscellaneous"]`.
+  With more than one, the shortcut asks **"Save to which category?"** every time (v2).
+  Keep just one (`["Personal"]`) for the one-tap v1 behaviour.
+- `"ask_note": true` makes the shortcut ask for an optional one-liner (why you saved it). It lands in the
+  **My Note** column. Tap Done with it empty to skip.
+- `"buckets"`: the topics inside them: travel, recipes, AI tools, workouts, design inspiration... The AI picks one.
 - set `"timezone"`, for example `"Europe/London"`
+
+Changed your categories later? Rebuild the shortcut (step 6) and install it again. New categories show up in
+Notion's **Brand** column on their own.
 
 ## 4. Connect Notion
 
@@ -89,7 +98,10 @@ This builds and signs **Save to Memora** with your address and your key. If you 
 
 ## 7. Use it
 
-On any reel, video, post or web page: **Share → Save to Memora**. A banner drops, and the row lands in Notion.
+On any reel, video, post or web page: **Share → Save to Memora**. If you set up categories, pick one and add a
+one-liner (or skip it). A banner drops, and the row lands in Notion about a minute later.
+
+Filter or group your Notion view by **Brand** to get one list per category.
 
 Tip: in the Share Sheet, tap **Edit Actions** and move Save to Memora to the top.
 

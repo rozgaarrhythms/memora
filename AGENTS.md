@@ -5,6 +5,7 @@ The user wants Memora set up on their Mac. Follow `SETUP.md` in order and do the
 ## You do
 - Run `./setup.sh` and fix anything it reports missing (Homebrew `ffmpeg`, `cloudflared`; suggest installing Ollama from ollama.com).
 - Ask the user what they save (travel, recipes, AI tools, fitness...) and their time zone. Then write `memora.config.json` with 5 to 8 buckets that fit them.
+- Ask who or what they save for: separate pages, projects, businesses or accounts (v2 categories). If more than one, write them to `"brands"` (add a catch-all like "Miscellaneous") and ask whether they want an optional one-liner with each save (`"ask_note": true`). If they save for just one thing, keep a single brand: the shortcut then stays one tap (v1).
 - Start the Hub with `./scripts/start.sh` (in the background) and test it with a public YouTube link through `POST http://localhost:8787/api/save` (`{"url": "..."}`).
 - For Cloudflare: copy `wrangler.toml.example` to `wrangler.toml`, create the KV namespace, put the id in `wrangler.toml`, then deploy. Write the deployed URL into `.env` as `MEMORA_FRONT_URL`.
 - Run `./scripts/install_autostart.sh`, then build the shortcut with `.venv/bin/python ios-shortcut/build_shortcut.py`.

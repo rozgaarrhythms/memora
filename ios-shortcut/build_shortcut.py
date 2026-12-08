@@ -9,8 +9,10 @@ What the shortcut does on the iPhone:
 - Shows up in the Share Sheet ("Save to Memora") on Instagram, YouTube, X, Reddit, Safari...
   It also works from the clipboard (tap the shortcut after "Copy link").
 - Pulls the first URL out with a regex, so Shortcuts never fetches the page itself.
+- v2: if memora.config.json lists more than one category ("brands"), asks "Save to which category?",
+  then (if "ask_note" is true) asks for an optional one-liner. One category + no note = v1 (one tap).
 - Shows a banner: "🔗 Link Saved — Bucketing Now..."
-- POSTs {"url": ..., "async": true} to your Memora endpoint with your X-Memora-Key header, and returns at once.
+- POSTs {"url", "brand", "note", "async": true} as JSON to your Memora endpoint with your X-Memora-Key header, and returns at once.
   Your computer then does the slow part: transcript, screenshots, AI sorting, Notion row.
 
 The key comes from ~/.memora/key (created by setup.sh). It is written INTO the .shortcut file,
@@ -104,7 +106,7 @@ def _load_memora_key() -> str:
         return ""
 
 
-def build_instant_actions(server_endpoint: str, brand: str = "") -> list:
+def build_instant_actions(server_endpoint: str, brands: list, ask_note: bool = False) -> list:
     memora_key = _load_memora_key()
 
     u_clip = _u()
@@ -112,10 +114,13 @@ def build_instant_actions(server_endpoint: str, brand: str = "") -> list:
     u_match = _u()
     u_first_url = _u()
     u_notif = _u()
-    u_body = _u()
+    u_list = _u()
+    u_pick = _u()
+    u_note = _u()
     u_post = _u()
+    url_tok = _action_output_attachment(u_first_url, "Item from List")
 
-    return [
+    actions = [
         # 1. Get Clipboard (supports Copy -> Back Tap / Shortcut tap as well as Share Sheet)
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.getclipboard",
@@ -159,30 +164,61 @@ def build_instant_actions(server_endpoint: str, brand: str = "") -> list:
                 "WFItemSpecifier": "First Item",
             },
         },
-        # 5. Instant Popup Banner: "🔗 Link Saved — Bucketing Now..."
+    ]
+
+    # v2: pick a category (only when there is more than one), so saves land under the right Brand in Notion
+    if len(brands) > 1:
+        brand_tok = _token_string("{}", {0: _action_output_attachment(u_pick, "Chosen Item")})
+        actions += [
+            {
+                "WFWorkflowActionIdentifier": "is.workflow.actions.list",
+                "WFWorkflowActionParameters": {
+                    "UUID": u_list,
+                    "WFItems": [{"WFItemType": 0, "WFValue": _token_string(b)} for b in brands],
+                },
+            },
+            {
+                "WFWorkflowActionIdentifier": "is.workflow.actions.choosefromlist",
+                "WFWorkflowActionParameters": {
+                    "UUID": u_pick,
+                    "WFInput": {
+                        "Value": _action_output_attachment(u_list, "List"),
+                        "WFSerializationType": "WFTextTokenAttachment",
+                    },
+                    "WFChooseFromListActionPrompt": "Save to which category?",
+                },
+            },
+        ]
+    else:
+        brand_tok = brands[0] if brands else ""
+
+    fields = [("url", _token_string("{}", {0: url_tok})), ("brand", brand_tok), ("async", "true")]
+
+    # v2: optional one-liner -> Notion "My Note" (tap Done with it empty to skip)
+    if ask_note:
+        actions.append({
+            "WFWorkflowActionIdentifier": "is.workflow.actions.ask",
+            "WFWorkflowActionParameters": {
+                "UUID": u_note,
+                "WFAskActionPrompt": "One-liner (optional)",
+                "WFInputType": "Text",
+                "WFAskActionDefaultAnswer": "",
+            },
+        })
+        fields.append(("note", _token_string("{}", {0: _action_output_attachment(u_note, "Provided Input")})))
+
+    actions += [
+        # Instant banner: "🔗 Link Saved — Bucketing Now..."
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.notification",
             "WFWorkflowActionParameters": {
                 "UUID": u_notif,
                 "WFNotificationActionTitle": "🔗 Link Saved — Bucketing Now...",
-                "WFNotificationActionBody": _token_string(
-                    "Ollama + Whisper + Notion: {}",
-                    {0: _action_output_attachment(u_first_url, "Item from List")},
-                ),
+                "WFNotificationActionBody": _token_string("Ollama + Whisper + Notion: {}", {0: url_tok}),
                 "WFNotificationActionSound": False,
             },
         },
-        # 6. Build JSON payload & POST to Memora Hub with async=true (returns in ~20ms!)
-        {
-            "WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
-            "WFWorkflowActionParameters": {
-                "UUID": u_body,
-                "WFTextActionText": _token_string(
-                    '{"url": "{}", "brand": "' + brand.replace('"', '') + '", "async": true}',
-                    {0: _action_output_attachment(u_first_url, "Item from List")},
-                ),
-            },
-        },
+        # POST as a JSON body (Shortcuts escapes quotes in the note); the Hub answers in ~20ms with async=true
         {
             "WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl",
             "WFWorkflowActionParameters": {
@@ -190,18 +226,16 @@ def build_instant_actions(server_endpoint: str, brand: str = "") -> list:
                 "ShowHeaders": True,
                 "WFURL": server_endpoint,
                 "WFHTTPMethod": "POST",
-                "WFHTTPBodyType": "File",
+                "WFHTTPBodyType": "JSON",
+                "WFJSONValues": _dict_field_items(fields),
                 "WFHTTPHeaders": _dict_field_items(
                     [("Content-Type", "application/json")]
                     + ([("X-Memora-Key", memora_key)] if memora_key else [])
                 ),
-                "WFRequestVariable": {
-                    "Value": _action_output_attachment(u_body, "Text"),
-                    "WFSerializationType": "WFTextTokenAttachment",
-                },
             },
         },
     ]
+    return actions
 
 
 def wrap_shortcut_plist(actions: list) -> dict:
@@ -265,11 +299,11 @@ def compile_and_sign_shortcuts(server_endpoint: str = "") -> Path:
             raise SystemExit("No endpoint. Set MEMORA_FRONT_URL in .env, or pass --endpoint http://<your-computer-ip>:8787/api/save")
         server_endpoint = front + "/api/save"
     sys.path.insert(0, str(BASE_DIR / "server"))
-    from config import BRANDS  # noqa: E402
+    from config import ASK_NOTE, BRANDS  # noqa: E402
 
     if not _load_memora_key():
         print("⚠️ No ~/.memora/key found: the shortcut will send no key. Run ./setup.sh first for the Cloudflare mode.")
-    plist_data = wrap_shortcut_plist(build_instant_actions(server_endpoint, BRANDS[0]))
+    plist_data = wrap_shortcut_plist(build_instant_actions(server_endpoint, BRANDS, ASK_NOTE))
     dist = OUT_DIR / "dist"
     dist.mkdir(exist_ok=True)
     unsigned = dist / "_unsigned.shortcut"
@@ -279,6 +313,7 @@ def compile_and_sign_shortcuts(server_endpoint: str = "") -> Path:
     sign_shortcut(unsigned, signed)
     unsigned.unlink(missing_ok=True)
     print(f"   Endpoint: {server_endpoint}")
+    print(f"   Categories: {', '.join(BRANDS)}" + ("  (asks which one)" if len(BRANDS) > 1 else "") + ("  + one-liner" if ASK_NOTE else ""))
     icloud = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs"
     if signed.exists() and icloud.is_dir():
         (icloud / "Memora").mkdir(exist_ok=True)
